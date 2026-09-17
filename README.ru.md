@@ -53,9 +53,9 @@
 ./install-skills.sh claude              # → ./.claude/skills/   (в проекте)
 ./install-skills.sh claude --global     # → ~/.claude/skills/   (на пользователя)
 
-# OpenCode (плоский .md на агента, frontmatter переписан: allowed-tools → mode: primary)
-./install-skills.sh opencode            # → ./.opencode/agents/
-./install-skills.sh opencode --global   # → ~/.config/opencode/agents/
+# OpenCode (тоже формат скилла — он читает каталоги с SKILL.md сам)
+./install-skills.sh opencode            # → ./.opencode/skills/
+./install-skills.sh opencode --global   # → ~/.config/opencode/skills/
 
 # Любой другой агент (frontmatter обрезан до name + description)
 ./install-skills.sh manual --dest /path/to/agent/prompts
@@ -66,6 +66,12 @@
 
 `./install-skills.sh --help` выводит все флаги и значения по умолчанию.
 
+OpenCode читает каталоги с `SKILL.md` сам начиная с 1.0.186, а с 1.0.208 ещё и просматривает
+`.claude/skills/` и `~/.claude/skills/` — то есть установка под `claude` до него уже доходит, а
+цель `opencode` нужна, когда две раскладки хочется держать раздельно. На OpenCode постарше лучше
+обновить сам OpenCode, чем расплющивать скиллы вручную: при расплющивании теряются `references/`,
+на которые скиллы ссылаются.
+
 ### Установка в Windows
 
 PowerShell — скопируйте каталоги скиллов из `wb-plc/skills/` в папку скиллов агента.
@@ -74,7 +80,8 @@ PowerShell — скопируйте каталоги скиллов из `wb-plc
 |---|---|
 | Claude Code (на пользователя) | `%USERPROFILE%\.claude\skills\` |
 | Claude Code (в проекте) | `.claude\skills\` внутри проекта |
-| OpenCode (на пользователя) | `%APPDATA%\opencode\agents\` (расплющить — извлечь SKILL.md как `<name>.md`, переписать `allowed-tools:` в `mode: primary`) |
+| OpenCode (на пользователя) | `%USERPROFILE%\.config\opencode\skills\` — скопировать каталоги как есть (в документации OpenCode глобальный конфиг живёт в `~/.config/opencode`) |
+| OpenCode (в проекте) | `.opencode\skills\` внутри проекта |
 
 ### Установка на контроллер
 
@@ -187,7 +194,7 @@ wb_cli/              Python-пакет — корень argparse, плагины
 
 tests/               pytest с FakeContext + захваченный снимок wb7
 debian/              сборка .deb (Architecture: all)
-install-skills.sh    установка скиллов в ~/.claude/skills, ~/.config/opencode/agents и т.д.
+install-skills.sh    установка скиллов в ~/.claude/skills, ~/.config/opencode/skills и т.д.
 .github/workflows/   CI (lint + тесты на py3.9/3.11, сборка .deb) и релиз по тегу v*
 ```
 

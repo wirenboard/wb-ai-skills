@@ -53,9 +53,9 @@ Use `install-skills.sh` — it materializes the skills into the format each agen
 ./install-skills.sh claude              # → ./.claude/skills/   (project-local)
 ./install-skills.sh claude --global     # → ~/.claude/skills/   (user-wide)
 
-# OpenCode (flat .md per agent, frontmatter rewritten: allowed-tools → mode: primary)
-./install-skills.sh opencode            # → ./.opencode/agents/
-./install-skills.sh opencode --global   # → ~/.config/opencode/agents/
+# OpenCode (skill format as well — it loads SKILL.md folders natively)
+./install-skills.sh opencode            # → ./.opencode/skills/
+./install-skills.sh opencode --global   # → ~/.config/opencode/skills/
 
 # Any other agent (frontmatter trimmed to name + description)
 ./install-skills.sh manual --dest /path/to/agent/prompts
@@ -66,6 +66,11 @@ Use `install-skills.sh` — it materializes the skills into the format each agen
 
 `./install-skills.sh --help` lists all flags and defaults.
 
+OpenCode has loaded `SKILL.md` folders natively since 1.0.186, and since 1.0.208 it also scans
+`.claude/skills/` and `~/.claude/skills/` — so a `claude` install already reaches it, and the
+`opencode` target is for keeping the two apart. On an older OpenCode, upgrade it rather than
+flattening the skills by hand: flattening drops the `references/` the skills point at.
+
 ### Install on Windows
 
 PowerShell — copy the skill directories from `wb-plc/skills/` to the agent's skills folder.
@@ -74,7 +79,8 @@ PowerShell — copy the skill directories from `wb-plc/skills/` to the agent's s
 |---|---|
 | Claude Code (user-wide) | `%USERPROFILE%\.claude\skills\` |
 | Claude Code (project) | `.claude\skills\` inside the project |
-| OpenCode (user-wide) | `%APPDATA%\opencode\agents\` (flatten — extract SKILL.md as `<name>.md`, rewrite `allowed-tools:` to `mode: primary`) |
+| OpenCode (user-wide) | `%USERPROFILE%\.config\opencode\skills\` — copy the directories as-is (OpenCode's documented global config location is `~/.config/opencode`) |
+| OpenCode (project) | `.opencode\skills\` inside the project |
 
 ### Install on the controller
 
@@ -187,7 +193,7 @@ wb_cli/              Python package — argparse root, plugins, lib/, commands/
 
 tests/               pytest with FakeContext + a captured wb7 snapshot
 debian/              .deb packaging (Architecture: all)
-install-skills.sh    install skills into ~/.claude/skills, ~/.config/opencode/agents, etc.
+install-skills.sh    install skills into ~/.claude/skills, ~/.config/opencode/skills, etc.
 .github/workflows/   CI (lint + tests on py3.9/3.11, .deb build) and release on tag v*
 ```
 
