@@ -59,7 +59,7 @@ asyncio.run(main())
 
 ## Connecting the library to a service
 
-The library ships as the deb package `python3-wb-mqtt-lib`, built from `main` into the unstable channel of the WB repo. Versions are alpha for now (`X.Y.Z~alphaN`), the API may change between them.
+The library ships as the deb package `python3-wb-mqtt-lib`, built from `main` into the unstable channel of the WB repo.
 
 ```
 # debian/control of the service. Add to Build-Depends too if the tests import the library
@@ -107,7 +107,6 @@ Full tables are in the README sections «Клиент», «Свои устрой
 - **Deprecated control types (`temperature`, `voltage`) can't be created.** Use `ControlType.VALUE` with `units`. Foreign controls of such types read as `value` with the convention units.
 - **`precision` rounds what goes out and what `control.value` holds** — 21.54 with `precision=0.1` becomes 21.5 for everyone.
 - **`set_value(None)` erases the value.** An empty string is no valid `text` value.
-- **No MQTT-RPC, persistent storage, Last Will or Home Assistant discovery** in the library yet.
 
 ## What the agent does NOT do
 
@@ -119,7 +118,7 @@ Full tables are in the README sections «Клиент», «Свои устрой
 
 - Porting an existing service changes its driver or device names — the old devices stay in the broker until removed, ask whether to clean them with `force=True` or by hand.
 - Whether the service's devices should disappear on stop (`remove_driver_devices()` in `finally`) or stay with their last values.
-- The task needs MQTT-RPC, persistent storage or Last Will — build it on `client.raw` in the service or wait for the library.
+- The task needs something the README has no section for — build it on `client.raw` in the service or wait for the library.
 - The service must also run on bullseye controllers.
 
 ## Documentation
