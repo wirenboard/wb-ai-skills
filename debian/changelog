@@ -1,3 +1,10 @@
+wb-cli (1.8.27) stable; urgency=medium
+
+  * Fill debian/copyright in the DEP-5 format with the text of LICENSE:
+    MIT, Wiren Board as the copyright holder, 2026 as the first publication year
+
+ -- Ekaterina Volkova <ekaterina.volkova@wirenboard.com>  Mon, 07 Dec 2026 13:00:26 +0000
+
 wb-cli (1.8.26) stable; urgency=medium
 
   * No functional changes. wb-plc plugin bumped to 1.17.0: new skill
