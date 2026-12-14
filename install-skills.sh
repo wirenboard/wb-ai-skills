@@ -23,6 +23,10 @@ It works for Claude Code and GitHub Copilot CLI out of the box. This script
 exists for agents without marketplace support (older Claude Code, OpenCode,
 miscellaneous LLM agents).
 
+OpenCode also reads `.claude/skills/` and `~/.claude/skills/` itself (since
+1.0.208), so a `claude` install already reaches it — use the `opencode` target
+when you want the two kept apart.
+
 Usage:
   install-skills.sh <target> [options]
   install-skills.sh uninstall <target> [options]
@@ -31,10 +35,10 @@ Targets:
   claude    Copy each skill directory (SKILL.md + references/ + scripts/) to
             the Claude Code skills directory. Preserves the native skill
             layout with all supporting files.
-  opencode  Extract each SKILL.md to a flat <name>.md in the OpenCode agents
-            directory. Rewrites frontmatter: allowed-tools -> mode: primary.
-            Side files (references/, scripts/) are NOT copied — they only
-            make sense in agents that read skills as directories.
+  opencode  Copy each skill directory to the OpenCode skills directory, same
+            as the claude target. OpenCode loads SKILL.md folders natively
+            (1.0.186+) and ignores frontmatter fields it doesn't know, so
+            nothing has to be rewritten and the side files travel along.
   manual    Extract each SKILL.md to a flat <name>.md in --dest. Strips
             frontmatter to name + description only — safe for any agent that
             does not know Claude- or OpenCode-specific fields.
@@ -42,13 +46,13 @@ Targets:
 Options:
   --global        Use the user-level directory instead of the project-local one:
                     claude   ~/.claude/skills/
-                    opencode ~/.config/opencode/agents/
+                    opencode ~/.config/opencode/skills/
   --dest <dir>    Override the destination directory (works with all targets).
   -h, --help      Show this help and exit.
 
 Default destinations (no --global / --dest):
   claude   ./.claude/skills/
-  opencode ./.opencode/agents/
+  opencode ./.opencode/skills/
 
 Examples:
   ./install-skills.sh claude                       # project-local Claude Code
@@ -88,7 +92,7 @@ resolve_dest() {
             ;;
         opencode)
             [ -n "$DEST" ] && return
-            DEST=$([ "$GLOBAL" = 1 ] && echo "$HOME/.config/opencode/agents" || echo "./.opencode/agents")
+            DEST=$([ "$GLOBAL" = 1 ] && echo "$HOME/.config/opencode/skills" || echo "./.opencode/skills")
             ;;
         manual)
             if [ -z "$DEST" ]; then
@@ -117,16 +121,26 @@ if [ "$ACTION" = "uninstall" ]; then
     while IFS= read -r name; do
         case "$TARGET" in
             claude)
-                target="$DEST/$name"
+                targets=("$DEST/$name")
                 ;;
-            opencode|manual)
-                target="$DEST/$name.md"
+            opencode)
+                # The directory this script installs now, plus the flat <name>.md it used
+                # to write when OpenCode took skills only as agents — so an install made by
+                # an older copy of this script is cleaned up too.
+                targets=("$DEST/$name" "$DEST/$name.md")
+                ;;
+            manual)
+                targets=("$DEST/$name.md")
                 ;;
         esac
-        if [ -e "$target" ] || [ -L "$target" ]; then
-            rm -rf "$target"
-            count=$((count + 1))
-        fi
+        removed=0
+        for target in "${targets[@]}"; do
+            if [ -e "$target" ] || [ -L "$target" ]; then
+                rm -rf "$target"
+                removed=1
+            fi
+        done
+        count=$((count + removed))
     done < <(list_skills)
     echo "removed $count skills from $DEST"
     exit 0
@@ -140,15 +154,12 @@ while IFS= read -r name; do
     src_skill="$src_dir/SKILL.md"
 
     case "$TARGET" in
-        claude)
-            # Copy the whole skill directory (SKILL.md + references/ + scripts/ + ...)
+        claude|opencode)
+            # Both read a skill as a directory: SKILL.md plus references/ and scripts/
+            # next to it, which is how the skills reference their own material.
             target_dir="$DEST/$name"
             rm -rf "$target_dir"
             cp -r "$src_dir" "$target_dir"
-            ;;
-        opencode)
-            # OpenCode wants a flat .md per agent; rewrite frontmatter.
-            sed 's/^allowed-tools:.*/mode: primary/' "$src_skill" > "$DEST/$name.md"
             ;;
         manual)
             # Strip frontmatter to name+description only (agent-neutral).
@@ -170,8 +181,7 @@ while IFS= read -r name; do
 done < <(list_skills)
 
 mode_desc=$(case "$TARGET" in
-    claude) echo "directories with SKILL.md + side files" ;;
-    opencode) echo "flat .md with opencode frontmatter" ;;
+    claude|opencode) echo "directories with SKILL.md + side files" ;;
     manual) echo "flat .md with frontmatter trimmed to name+description" ;;
 esac)
 echo "installed $count skills -> $DEST ($mode_desc)"
