@@ -1,3 +1,10 @@
+wb-cli (1.8.28) stable; urgency=medium
+
+  * No changes in the package. install-skills.sh gives OpenCode the skills
+    as directories, with their references/, instead of one flat file each
+
+ -- Egor Panchenko <egor.panchenko@wirenboard.com>  Mon, 14 Dec 2026 07:52:48 +0000
+
 wb-cli (1.8.27) stable; urgency=medium
 
   * Fill debian/copyright in the DEP-5 format with the text of LICENSE:
